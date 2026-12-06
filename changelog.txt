@@ -1,3 +1,6 @@
+Version 1.1.0 (2026-12-06)
+- New LunaLib setting "Wipe all progress": turn it on and press Save to forget every achievement you have done, in all saves. It turns itself off again.
+
 Version 1.0.1 (2026-11-17)
 - Colonial Hypergrowth's achievements are in a tab named Colonial Hypergrowth.
 

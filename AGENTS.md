@@ -170,3 +170,8 @@ achievement list (columns, ids, goals, `after`, script classes and built-in scri
   to confirm, then `Tracker.reset()` empties the saves/common list (`Store.clear()`) and this save's intel
   entries. Save data (wins, counts) stays, so what the save still meets comes back at the next check
   (0.7.0, ACR-12, Andrzej "Yes, add it").
+- `WipeSwitch` - the LunaLib switch `acr_wipeProgress` "Wipe all progress" (1.1.0, ACR-17). LunaLib has no
+  button field, so it is a switch the mod turns off again: it writes `false` to
+  `saves/common/LunaSettings/achievements_renewed.json` and calls `SettingsCreator.refresh`, and wipes only
+  once LunaLib reads it as off (else it would wipe at every start). The wipe is `Tracker.reset()` plus the
+  unreadable-file copy. Runs from the listener (main menu or campaign) and once at startup.

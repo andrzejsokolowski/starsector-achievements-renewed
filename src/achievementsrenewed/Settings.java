@@ -15,6 +15,11 @@ public final class Settings {
         return flag("acr_showMessage", true);
     }
 
+    /** The "Wipe all progress" switch is on (see {@link WipeSwitch}). */
+    public static boolean wipeRequested() {
+        return flag(WipeSwitch.KEY, false);
+    }
+
     /** Key code of the hotkey that opens the list; 0 or less when there is none. */
     public static int hotkey() {
         try {

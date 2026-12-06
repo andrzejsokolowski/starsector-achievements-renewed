@@ -17,6 +17,7 @@ public final class AchievementsModPlugin extends BaseModPlugin {
             // A missing icon only shows as blank; the build checks the path.
         }
         Catalog.ensureLoaded();
+        WipeSwitch.register();
     }
 
     @Override
