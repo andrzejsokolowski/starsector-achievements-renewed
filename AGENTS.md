@@ -97,6 +97,17 @@ MagicLib achievement for it is left out unless New Game Plus has it.
 Andrzej's review (artifact https://claude.ai/artifact/RFABwRAEAYyyZhfqdsFSKS). Rescuing Maria Machado is not in:
 the mod writes it to the defeated fleet's memory, which is gone afterwards.
 
+## Rule Book's golden levels (1.2.0, ACR-18)
+
+The author, 2026-12-07 (Rule Book session, RBR-32): golden levels of rules about another mod must open through an
+achievement of that mod here ("Just hook up into that mod"). So: `acr_gd_high_roller` (win 1,000,000 credits
+in gambling dens, `persistent:gd_creditsWon`, step 3 of the Gambling Den chain), `acr_peerless_points` (earn 5
+Peerless points, `persistent:psr_earned`), `acr_aotd_research` (research 10 technologies with AoTD - Vaults of
+Knowledge, not counting those known from the start). The last one reads AoTD's research manager through its
+public classes in `compat/aotd/ResearchedTechs`: the only package that may name AoTD (`checkAotdIsolated`;
+compiled against the newest installed `Vok.jar`), made only while `aotd_vok` is on. Names and hints are
+proposals waiting for the author's word.
+
 ## Writing
 
 Player-facing text is short and plain, in the game's own tone. No flavour lines, no explaining paragraphs.

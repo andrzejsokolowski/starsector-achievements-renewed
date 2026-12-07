@@ -1,3 +1,9 @@
+Version 1.2.0 (2026-12-07)
+- New achievement for AoTD - Vaults of Knowledge: research 10 technologies in one campaign.
+- New achievement for Peerless Skills - Renewed: earn 5 Peerless points in one campaign.
+- New Gambling Den achievement: win 1,000,000 credits in gambling dens in one campaign.
+- Rule Book - Renewed opens golden levels with them (Red Tape, Open Archives, Peerless, Lucky Streak).
+
 Version 1.1.0 (2026-12-06)
 - New LunaLib setting "Wipe all progress": turn it on and press Save to forget every achievement you have done, in all saves. It turns itself off again.
 

@@ -27,8 +27,8 @@ Achievements for the Starsector campaign, kept across all your saves. For Starse
 - Done achievements are in `saves/common/achievements_renewed.json.data`. The mod can be added to a running
   save. It keeps none of its own classes in the save, so the save still loads without it.
 
-The mod comes with 40 achievements for the base game (story missions, colonies, battles and more) and 14
-for Oddisz's other mods, plus 166 for the quests and named bounties of 38 other mods, each in that mod's tab and only while that mod is on. Some unlock Rule Book - Renewed's
+The mod comes with 40 achievements for the base game (story missions, colonies, battles and more) and 16
+for Oddisz's other mods, plus 166 for the quests and named bounties of 38 other mods and one for AoTD - Vaults of Knowledge research, each in that mod's tab and only while that mod is on. Some unlock Rule Book - Renewed's
 rules; their reward line shows only while Rule Book is on.
 
 Licence: CC0 1.0 (see `LICENSE`). Do what you like with it.

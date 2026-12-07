@@ -25,6 +25,9 @@ dependencies {
     // MagicLib is optional. Only achievementsrenewed.compat.magiclib may name its classes, and that
     // package is loaded only when the mod MagicLib is enabled.
     compileOnly fileTree(dir: "${starsectorPath}/mods", include: '**/MagicLib.jar')
+    // AoTD - Vaults of Knowledge is optional too: only achievementsrenewed.compat.aotd may name it, and that
+    // class is made only for a row whose requiredMod (aotd_vok) is enabled. The newest installed Vok.jar only.
+    compileOnly files({ fileTree(dir: "${starsectorPath}/mods", include: '**/jars/Vok.jar').files.sort { it.path }.takeRight(1) })
 }
 
 jar {
@@ -76,7 +79,27 @@ tasks.register('checkMagicLibIsolated') {
     }
 }
 
-tasks.named('jar') { dependsOn tasks.named('checkNoForbiddenApis'), tasks.named('checkMagicLibIsolated') }
+// AoTD - Vaults of Knowledge is optional the same way: only achievementsrenewed.compat.aotd may name it.
+tasks.register('checkAotdIsolated') {
+    dependsOn tasks.named('classes')
+    outputs.upToDateWhen { false }
+    doLast {
+        def offenders = []
+        def root = compiledClasses()
+        fileTree(dir: root, include: '**/*.class').each { f ->
+            def path = root.toPath().relativize(f.toPath()).toString().replace('\\', '/')
+            if (path.startsWith('achievementsrenewed/compat/aotd/')) return
+            def text = new String(f.bytes, 'ISO-8859-1')
+            if (text.contains('data/kaysaar/') || text.contains('achievementsrenewed/compat/aotd/')) offenders << path
+        }
+        if (!offenders.isEmpty()) {
+            throw new GradleException("Only achievementsrenewed.compat.aotd may refer to AoTD - Vaults of Knowledge:\n  " +
+                    offenders.join('\n  '))
+        }
+    }
+}
+
+tasks.named('jar') { dependsOn tasks.named('checkNoForbiddenApis'), tasks.named('checkMagicLibIsolated'), tasks.named('checkAotdIsolated') }
 
 /** mod_info.json, the .version file and the Version Checker registration must agree. */
 tasks.register('checkVersionMetadata') {
