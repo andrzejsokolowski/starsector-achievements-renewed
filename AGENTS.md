@@ -97,7 +97,7 @@ MagicLib achievement for it is left out unless New Game Plus has it.
 Andrzej's review (artifact https://claude.ai/artifact/RFABwRAEAYyyZhfqdsFSKS). Rescuing Maria Machado is not in:
 the mod writes it to the defeated fleet's memory, which is gone afterwards.
 
-## Content Unlocking Missions (1.3.0, ACR-20)
+## Content Unlocking Missions (1.3.0, ACR-21)
 
 The author, 2026-12-08: "for content unlocking missions, there are way more "quests" that can be put there, one
 for each mission reward. Small stuff like "find the derelict ship from X mission" can be a mission too." So the
@@ -196,7 +196,7 @@ achievement list (columns, ids, goals, `after`, script classes and built-in scri
   to confirm, then `Tracker.reset()` empties the saves/common list (`Store.clear()`) and this save's intel
   entries. Save data (wins, counts) stays, so what the save still meets comes back at the next check
   (0.7.0, ACR-12, Andrzej "Yes, add it").
-  Left of Reset, the Show exact conditions / Show hints button (1.3.0, ACR-19, the author 2026-12-08: "Add a
+  Left of Reset, the Show exact conditions / Show hints button (1.3.0, ACR-20, the author 2026-12-08: "Add a
   button next to "Reset achievements" that flips the "show how to get achievement" for exact conditions.
   Delete the lunalib setting as well as the text referring to it."). The LunaLib setting `acr_showHowTo`
   is gone; `Settings.showHowTo()` reads `achievements_renewed_view.json` in saves/common
