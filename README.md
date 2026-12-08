@@ -13,8 +13,9 @@ Achievements for the Starsector campaign, kept across all your saves. For Starse
 - **Hints**: an achievement you do not have is greyed out and shows its name and a hint. Secret ones read
   "Secret Achievement" until done. Once you get it, it shows what it was. Under it: what it unlocks or pays
   in other mods (Rule Book rules, New Game Plus career points).
-- **How to get them**: the LunaLib setting "Show how to get achievements" shows the exact condition of
-  every achievement instead of its hint, secret ones included.
+- **How to get them**: the **Show exact conditions** button at the bottom of the list shows the exact
+  condition of every achievement instead of its hint, secret ones included. Press it again (**Show hints**)
+  to go back. It stays the way you left it, in every save.
 - **Progress**: counted achievements show how far you are in the current save, for example "3 / 10".
 - **Chains**: some achievements come in steps. A later step shows up when the one before it is done.
 - **When you get one**: a message on the campaign screen and an entry in the intel log. The LunaLib setting
@@ -28,7 +29,7 @@ Achievements for the Starsector campaign, kept across all your saves. For Starse
   save. It keeps none of its own classes in the save, so the save still loads without it.
 
 The mod comes with 40 achievements for the base game (story missions, colonies, battles and more) and 16
-for Oddisz's other mods, plus 166 for the quests and named bounties of 38 other mods and one for AoTD - Vaults of Knowledge research, each in that mod's tab and only while that mod is on. Some unlock Rule Book - Renewed's
+for Oddisz's other mods, plus 183 for the quests and named bounties of 38 other mods and one for AoTD - Vaults of Knowledge research, each in that mod's tab and only while that mod is on. Some unlock Rule Book - Renewed's
 rules; their reward line shows only while Rule Book is on.
 
 Licence: CC0 1.0 (see `LICENSE`). Do what you like with it.
@@ -60,7 +61,7 @@ id that exists already replaces it. A row that cannot be read is logged and left
 | `id` | Unique. Start it with your mod's prefix. |
 | `name` | What the player did, short and plain: "Own five colonies". Shown once done. |
 | `hint` | One short line that points at it without naming it: "Expand your domain far and wide." Shown before it is done. Empty: the name is shown. |
-| `howTo` | The exact condition. Shown instead of the hint when the player turns that setting on. Empty: the description, else the name. |
+| `howTo` | The exact condition. Shown instead of the hint while the player has the list's Show exact conditions button on. Empty: the description, else the name. |
 | `description` | Shown under the name once done. May be empty: the list then shows `howTo`. |
 | `icon` | Sprite path. Empty: a trophy. Loaded for you. |
 | `category` | Heading inside the tab. May be empty. |
@@ -179,7 +180,7 @@ Achievements.addRewardText(spec -> spec.id.startsWith("mymod_") ? "+1 medal" : n
 | `List<AchievementSpec> ofTab(String tabName)` | Those of one tab, by title. `vanilla` names the first. |
 | `List<AchievementSpec> chain(String chain)` | Those of one chain, in step order. |
 | `void addListener(AchievementListener)`, `removeListener` | Told when an achievement is done for the first time. |
-| `boolean showHowTo()` | The LunaLib setting. |
+| `boolean showHowTo()` | The list shows exact conditions instead of hints (its Show exact conditions button). |
 | `void openList()`, `openList(IntelUIAPI)`, `openList(IntelUIAPI, String id)` | Opens the screen, at one achievement with the id. |
 | `void addRewardText(RewardText)`, `removeRewardText` | A line under achievements in the list and their intel entries. Return null for none. Identical lines show once. |
 | `List<String> rewardLines(String id)` | The `reward` text, then the lines other mods add. |

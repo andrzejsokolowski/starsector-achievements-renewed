@@ -73,7 +73,7 @@ public final class Achievements {
         Tracker.removeListener(listener);
     }
 
-    /** The LunaLib setting "Show how to get achievements". */
+    /** The list shows exact conditions instead of hints (its "Show exact conditions" button, kept for all saves). */
     public static boolean showHowTo() {
         return Settings.showHowTo();
     }

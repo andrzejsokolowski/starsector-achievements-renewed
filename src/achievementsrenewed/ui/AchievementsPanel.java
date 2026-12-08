@@ -20,6 +20,7 @@ import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.Fonts;
 import com.fs.starfarer.api.ui.LabelAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
+import com.fs.starfarer.api.ui.ScrollPanelAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
 
@@ -43,16 +44,18 @@ import achievementsrenewed.compat.ExternalSources;
  * looking the same (no heading for the other system). A tab only exists when something is in it. Inside a
  * tab the rows are grouped by category, then chain; a chain sits in a block with space around it.
  *
- * A row that is not done is greyed out and shows its name and hint (the exact condition when that LunaLib
- * setting is on), or "Secret Achievement". A done row shows the name and the description. Both show the
- * reward lines (RewardLines). Opened from an intel entry, the list starts on that achievement.
+ * A row that is not done is greyed out and shows its name and hint (the exact condition while the footer's
+ * Show exact conditions button is on), or "Secret Achievement". A done row shows the name and the
+ * description. Both show the reward lines (RewardLines). Opened from an intel entry, the list starts on that
+ * achievement.
  *
- * Every tab's list is one container panel built once; choosing a tab moves the other containers off screen
- * (a scrolling TooltipMakerAPI cannot be taken out of a panel again). A list is a scrolling TooltipMakerAPI
- * holding a content panel with the labels, and so is the tab column. Backgrounds, icons, bars and buttons
- * are drawn and hit-tested by this panel (as in Rule Book - Renewed and Gambling Den), which reads back
- * each frame where the scrolled content really is on screen. Nothing changes while the screen is open, so
- * every text is laid out once.
+ * Every tab's list is one container panel per view (hints, exact conditions), each built once, the first
+ * time it is shown; showing one moves the others off screen (a scrolling TooltipMakerAPI cannot be taken out
+ * of a panel again). A list is a scrolling TooltipMakerAPI holding a content panel with the labels, and so
+ * is the tab column. Backgrounds, icons, bars and buttons are drawn and hit-tested by this panel (as in Rule
+ * Book - Renewed and Gambling Den), which reads back each frame where the scrolled content really is on
+ * screen. Both views of a tab have the same items in the same order, so switching keeps the row at the top
+ * of the list in place.
  */
 public final class AchievementsPanel extends BaseCustomUIPanelPlugin {
 
@@ -101,18 +104,23 @@ public final class AchievementsPanel extends BaseCustomUIPanelPlugin {
         }
     }
 
-    /** One tab: its button in the column and its list. */
+    /** A tab's list laid out one way: with hints, or with exact conditions. */
+    private static final class View {
+        final List<Item> items = new ArrayList<>();
+        CustomPanelAPI container, content;
+        TooltipMakerAPI scroller;
+        float contentH, contentLeft, contentTop;
+    }
+
+    /** One tab: its button in the column and its list, in the views built so far (0 hints, 1 exact). */
     private static final class Tab {
         final String name;
         final boolean vanilla;
         final List<AchievementSpec> specs = new ArrayList<>();
         final List<ExternalAchievement> externals = new ArrayList<>();
-        final List<Item> items = new ArrayList<>();
+        final View[] views = new View[2];
         int done, total;
-        CustomPanelAPI container, content;
-        TooltipMakerAPI scroller;
-        float contentH;
-        float contentLeft, contentTop, buttonY;
+        float buttonY;
         boolean hover;
 
         Tab(String name, boolean vanilla) {
@@ -142,10 +150,15 @@ public final class AchievementsPanel extends BaseCustomUIPanelPlugin {
     private CustomPanelAPI panel, scratch, tabsContent;
     private DialogCallbacks callbacks;
     private PositionAPI position;
-    private LabelAPI listTitle, listCount;
+    private LabelAPI listTitle, listCount, exactLabel;
     private float tabsLeft, tabsTop, tabButtonW;
     private int tab;
     private boolean dismissed, wasLeftDown;
+    /** Exact conditions instead of hints (the footer button, kept for all saves by Settings). */
+    private boolean exact;
+    /** After a switch of view: the item that was at the top of the list and how far into it, to scroll back to. */
+    private int anchorIndex = -1;
+    private float anchorDelta;
     /** The achievement to show first: its tab is chosen and the list scrolled to it once. */
     private final String focusId;
     private Item focusItem;
@@ -195,34 +208,32 @@ public final class AchievementsPanel extends BaseCustomUIPanelPlugin {
         listCount = label(panel, "", TEXT, listX + listW - COUNT_W - 62f, colTop + 6f, COUNT_W + 50f, 18f,
                 Fonts.DEFAULT_SMALL, Alignment.RMID);
 
+        exact = Settings.showHowTo();
         collectTabs();
         buildTabColumn();
-        for (Tab t : tabs) {
-            fill(t);
-            build(t);
-        }
+        for (Tab t : tabs) view(t);
 
+        // Footer, right to left: Close, Reset achievements, the hints / exact conditions switch.
         float footY = panelH - PAD - FOOT_H;
-        if (!Settings.showHowTo()) {
-            label(panel, "Exact conditions: LunaLib setting \"Show how to get achievements\".", FAINT,
-                    PAD, footY + 9f, panelW - PAD * 2f - 330f, 18f, Fonts.DEFAULT_SMALL, Alignment.LMID);
-        }
+        float textY = footY + (FOOT_H - 18f) / 2f;
+        float right = panelW - PAD - 120f;
+        buttons.add(new Btn("close", right, footY, 120f, FOOT_H));
+        label(panel, "Close", Color.WHITE, right, textY, 120f, 18f, Fonts.DEFAULT_SMALL, Alignment.MID);
         if (onReset != null) {
-            float resetX = panelW - PAD - 120f - 12f - 170f;
-            buttons.add(new Btn("reset", resetX, footY, 170f, FOOT_H));
-            label(panel, "Reset achievements", Color.WHITE, resetX, footY + (FOOT_H - 18f) / 2f, 170f, 18f,
-                    Fonts.DEFAULT_SMALL, Alignment.MID);
+            right -= 12f + 170f;
+            buttons.add(new Btn("reset", right, footY, 170f, FOOT_H));
+            label(panel, "Reset achievements", Color.WHITE, right, textY, 170f, 18f, Fonts.DEFAULT_SMALL, Alignment.MID);
         }
-        buttons.add(new Btn("close", panelW - PAD - 120f, footY, 120f, FOOT_H));
-        label(panel, "Close", Color.WHITE, panelW - PAD - 120f, footY + (FOOT_H - 18f) / 2f, 120f, 18f,
-                Fonts.DEFAULT_SMALL, Alignment.MID);
+        right -= 12f + 190f;
+        buttons.add(new Btn("exact", right, footY, 190f, FOOT_H));
+        exactLabel = label(panel, exactText(), Color.WHITE, right, textY, 190f, 18f, Fonts.DEFAULT_SMALL, Alignment.MID);
+
         int first = 0;
         for (int i = 0; i < tabs.size() && focusId != null; i++) {
-            for (Item item : tabs.get(i).items) {
-                if (focusId.equals(item.id)) {
+            for (Item item : view(tabs.get(i)).items) {
+                if (item.focus) {
                     first = i;
                     focusItem = item;
-                    item.focus = true;
                 }
             }
         }
@@ -268,9 +279,34 @@ public final class AchievementsPanel extends BaseCustomUIPanelPlugin {
 
     // ---- what a list says ----
 
-    /** This system's rows by category and chain, then what other systems show for the same mod. */
-    private void fill(Tab t) {
-        boolean howTo = Settings.showHowTo();
+    /** The text of the footer button: what pressing it shows. */
+    private String exactText() {
+        return exact ? "Show hints" : "Show exact conditions";
+    }
+
+    /** The tab's list in the view shown now, built the first time it is asked for. */
+    private View view(Tab t) {
+        int k = exact ? 1 : 0;
+        if (t.views[k] == null) {
+            View v = new View();
+            fill(t, v, exact);
+            build(v);
+            t.views[k] = v;
+        }
+        return t.views[k];
+    }
+
+    /** The tab's list in the view shown now, or null while it is not built. Drawing never builds. */
+    private View built(Tab t) {
+        return t.views[exact ? 1 : 0];
+    }
+
+    /**
+     * This system's rows by category and chain, then what other systems show for the same mod. With howTo,
+     * rows show their exact condition instead of the hint, and secret rows and later chain steps show too.
+     * Both views get the same items in the same order.
+     */
+    private void fill(Tab t, View v, boolean howTo) {
         String category = null, chain = null;
         Item lastChained = null;
         for (AchievementSpec spec : t.specs) {
@@ -282,15 +318,16 @@ public final class AchievementsPanel extends BaseCustomUIPanelPlugin {
             }
             if (newCategory) {
                 category = spec.category;
-                if (!category.isEmpty()) t.items.add(heading(CATEGORY, category));
+                if (!category.isEmpty()) v.items.add(heading(CATEGORY, category));
             }
             if (newChain) {
                 chain = spec.chain;
-                if (!chain.isEmpty()) t.items.add(heading(CHAIN, chain));
+                if (!chain.isEmpty()) v.items.add(heading(CHAIN, chain));
             }
 
             Item row = new Item(ROW);
             row.id = spec.id;
+            row.focus = spec.id.equals(focusId);
             row.icon = spec.icon;
             row.done = spec.isDone();
             String rewards = RewardLines.text(spec);
@@ -332,7 +369,7 @@ public final class AchievementsPanel extends BaseCustomUIPanelPlugin {
                 row.chainStart = lastChained == null;
                 lastChained = row;
             }
-            t.items.add(row);
+            v.items.add(row);
         }
         if (lastChained != null) lastChained.chainEnd = true;
 
@@ -355,7 +392,7 @@ public final class AchievementsPanel extends BaseCustomUIPanelPlugin {
                 row.status = row.progress + " / " + row.goal;
                 row.statusColor = TEXT;
             }
-            t.items.add(row);
+            v.items.add(row);
         }
     }
 
@@ -433,8 +470,8 @@ public final class AchievementsPanel extends BaseCustomUIPanelPlugin {
         container.addUIElement(scroller).inTL(0f, 0f);
     }
 
-    /** Lays the items out top to bottom, then builds the container, the scroller and every label. */
-    private void build(Tab t) {
+    /** Lays the items out top to bottom, then builds the container (off screen), the scroller and every label. */
+    private void build(View t) {
         float y = GAP;
         Item chainHeading = null;
         for (Item item : t.items) {
@@ -541,15 +578,58 @@ public final class AchievementsPanel extends BaseCustomUIPanelPlugin {
 
     // ---- tabs and input ----
 
+    /** Shows a tab's list in the view of the moment (building it if needed) and moves every other list away. */
     private void showTab(int next) {
         if (tabs.isEmpty()) return;
         tab = next;
-        for (int i = 0; i < tabs.size(); i++) {
-            tabs.get(i).container.getPosition().inTL(i == tab ? listX : HIDDEN_X, listTop);
-        }
         Tab t = tabs.get(tab);
+        View shown = view(t);
+        for (Tab other : tabs) {
+            for (View v : other.views) {
+                if (v != null) v.container.getPosition().inTL(v == shown ? listX : HIDDEN_X, listTop);
+            }
+        }
         listTitle.setText(fit(t.name.toUpperCase(), Fonts.ORBITRON_12, listW - COUNT_W - 80f));
         listCount.setText(t.done + " / " + t.total + " done");
+    }
+
+    /**
+     * The footer switch: hints or exact conditions, for every tab and every save. The row at the top of the
+     * list stays at the top.
+     */
+    private void toggleExact() {
+        if (!tabs.isEmpty()) {
+            View old = view(tabs.get(tab));
+            ScrollPanelAPI s = old.scroller == null ? null : old.scroller.getExternalScroller();
+            float offset = s == null ? 0f : s.getYOffset();
+            anchorIndex = -1;
+            for (int i = 0; i < old.items.size(); i++) {
+                Item item = old.items.get(i);
+                if (item.y + item.h >= offset) {
+                    anchorIndex = i;
+                    anchorDelta = offset - item.y;
+                    break;
+                }
+            }
+        }
+        exact = !exact;
+        Settings.setShowHowTo(exact);
+        exactLabel.setText(exactText());
+        showTab(tab);
+    }
+
+    /** After a switch of view: scrolls the new list to the row that was at the top, once its scroller exists. */
+    private void scrollToAnchor() {
+        if (anchorIndex < 0 || tabs.isEmpty()) return;
+        View v = built(tabs.get(tab));
+        if (v == null || v.scroller == null || v.scroller.getExternalScroller() == null) return;
+        float offset = 0f;
+        if (anchorIndex < v.items.size()) {
+            Item item = v.items.get(anchorIndex);
+            offset = item.y + Math.min(anchorDelta, item.h);
+        }
+        v.scroller.getExternalScroller().setYOffset(Math.max(0f, Math.min(v.contentH - listH, offset)));
+        anchorIndex = -1;
     }
 
     private void close() {
@@ -567,8 +647,8 @@ public final class AchievementsPanel extends BaseCustomUIPanelPlugin {
             tabsTop = (position.getY() + panelH) - (p.getY() + p.getHeight());
         }
         if (tabs.isEmpty()) return;
-        Tab t = tabs.get(tab);
-        PositionAPI p = t.content == null ? null : t.content.getPosition();
+        View t = built(tabs.get(tab));
+        PositionAPI p = t == null || t.content == null ? null : t.content.getPosition();
         if (p == null) return;
         t.contentLeft = p.getX() - position.getX();
         t.contentTop = (position.getY() + panelH) - (p.getY() + p.getHeight());
@@ -581,7 +661,11 @@ public final class AchievementsPanel extends BaseCustomUIPanelPlugin {
     /** Scrolls the shown list so the focused row sits near the top, once the scroller exists. */
     private void scrollToFocus() {
         if (focusScrolled || focusItem == null || tabs.isEmpty()) return;
-        Tab t = tabs.get(tab);
+        View t = built(tabs.get(tab));
+        if (t == null || !t.items.contains(focusItem)) {
+            focusScrolled = true;
+            return;
+        }
         if (t.scroller == null || t.scroller.getExternalScroller() == null) return;
         focusScrolled = true;
         float offset = Math.max(0f, Math.min(t.contentH - listH, focusItem.y - 40f));
@@ -592,6 +676,7 @@ public final class AchievementsPanel extends BaseCustomUIPanelPlugin {
     @Override
     public void advance(float amount) {
         scrollToFocus();
+        scrollToAnchor();
         if (focusGlow > 0f) focusGlow = Math.max(0f, focusGlow - amount);
         updateContent();
         if (dismissed || position == null || !Mouse.isCreated()) return;
@@ -615,6 +700,11 @@ public final class AchievementsPanel extends BaseCustomUIPanelPlugin {
                 close();
                 return;
             }
+            if (b.hover && b.action.equals("exact")) {
+                Global.getSoundPlayer().playUISound("ui_button_pressed", 1f, 0.6f);
+                toggleExact();
+                return;
+            }
             if (b.hover && b.action.equals("reset") && onReset != null) {
                 Global.getSoundPlayer().playUISound("ui_button_pressed", 1f, 0.6f);
                 onReset.run();
@@ -625,6 +715,7 @@ public final class AchievementsPanel extends BaseCustomUIPanelPlugin {
         for (int i = 0; i < tabs.size(); i++) {
             if (tabs.get(i).hover && i != tab) {
                 Global.getSoundPlayer().playUISound("ui_button_pressed", 1f, 0.6f);
+                anchorIndex = -1;
                 showTab(i);
                 return;
             }
@@ -728,7 +819,8 @@ public final class AchievementsPanel extends BaseCustomUIPanelPlugin {
             frame(0f, 0f, panelW, panelH, GOLD, 2f, alpha * 0.6f);
 
             drawTabColumn(alpha);
-            if (!tabs.isEmpty()) drawList(tabs.get(tab), alpha);
+            View shown = tabs.isEmpty() ? null : built(tabs.get(tab));
+            if (shown != null) drawList(shown, alpha);
             for (Btn b : buttons) {
                 GLDraw.bevelledPanel(x(b.x), y(b.y + b.h), b.w, b.h, b.hover ? BUTTON_HOVER : BUTTON, 2f, alpha);
                 frame(b.x, b.y, b.w, b.h, DIM, 1f, alpha * 0.65f);
@@ -755,7 +847,7 @@ public final class AchievementsPanel extends BaseCustomUIPanelPlugin {
         GL11.glDisable(GL11.GL_SCISSOR_TEST);
     }
 
-    private void drawList(Tab t, float alpha) {
+    private void drawList(View t, float alpha) {
         // The header bar with the tab's title and count, then the list box.
         rect(listX, colTop, listW, HEADER_H - 2f, PANEL, alpha);
         rect(listX, colTop + HEADER_H - 3f, listW, 1f, GOLD, alpha * 0.45f);

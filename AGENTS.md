@@ -97,6 +97,21 @@ MagicLib achievement for it is left out unless New Game Plus has it.
 Andrzej's review (artifact https://claude.ai/artifact/RFABwRAEAYyyZhfqdsFSKS). Rescuing Maria Machado is not in:
 the mod writes it to the defeated fleet's memory, which is gone afterwards.
 
+## Content Unlocking Missions (1.3.0, ACR-20)
+
+The author, 2026-12-08: "for content unlocking missions, there are way more "quests" that can be put there, one
+for each mission reward. Small stuff like "find the derelict ship from X mission" can be a mission too." So the
+tab has one row per reward the save can show (21 rows; Content Unlocking Missions 1.15b, `timid_cum`, research
+of 2026-12-08, not checked in game). Left out because the mod leaves nothing in the save: which answer the
+Luddic go-between got (For the Greater Ludd), handing the Cherenkov Bloom to the Diktat on its own (it counts
+with the salvage row) and handing the Beta core to the Forlorn Hope patrol. The wrecks and the Tia station are
+checked by `scripts/ContentUnlocking` (by row id): a wreck the mod placed (`$CUM_generated`, its spot exists)
+counts once no entity of its system carries its `$cum_*_eventRef` key; a guarded one also counts when the wreck
+has `$defenderFleetDefeated`. Vanilla has two entities with the id `abandoned_spacedock` (Tia, Kumari Kandam),
+so the built-in `entity_memory` can find the wrong one: the Nothing Personal chain looks the station up inside
+Tia. `acr_q_cum_nothing_personal` (Enigma) kept its id and condition and is now step 5 of that chain. Names and
+hints of the 17 new rows are proposals waiting for the author's word.
+
 ## Rule Book's golden levels (1.2.0, ACR-18)
 
 The author, 2026-12-07 (Rule Book session, RBR-32): golden levels of rules about another mod must open through an
@@ -181,6 +196,13 @@ achievement list (columns, ids, goals, `after`, script classes and built-in scri
   to confirm, then `Tracker.reset()` empties the saves/common list (`Store.clear()`) and this save's intel
   entries. Save data (wins, counts) stays, so what the save still meets comes back at the next check
   (0.7.0, ACR-12, Andrzej "Yes, add it").
+  Left of Reset, the Show exact conditions / Show hints button (1.3.0, ACR-19, the author 2026-12-08: "Add a
+  button next to "Reset achievements" that flips the "show how to get achievement" for exact conditions.
+  Delete the lunalib setting as well as the text referring to it."). The LunaLib setting `acr_showHowTo`
+  is gone; `Settings.showHowTo()` reads `achievements_renewed_view.json` in saves/common
+  (`exactConditions`), so the choice holds for every save and survives Reset and Wipe. A tab's list has a
+  `View` per mode, built the first time it is shown; both have the same items in the same order, so a
+  switch scrolls the new view to the row that was at the top. `Achievements.showHowTo()` stays (contract).
 - `WipeSwitch` - the LunaLib switch `acr_wipeProgress` "Wipe all progress" (1.1.0, ACR-17). LunaLib has no
   button field, so it is a switch the mod turns off again: it writes `false` to
   `saves/common/LunaSettings/achievements_renewed.json` and calls `SettingsCreator.refresh`, and wipes only

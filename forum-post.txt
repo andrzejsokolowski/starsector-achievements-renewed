@@ -24,7 +24,7 @@ Needs LunaLib.
 [li]Open the list with the hotkey (K, set in LunaLib), or put the Achievements ability on your ability bar.[/li]
 [li]Reset achievements, at the bottom of the list, sets every achievement back to not done after you confirm.[/li]
 [li]The first tab, Achievements, holds the base game's achievements. Every mod with achievements has a tab of its own, in alphabetical order.[/li]
-[li]An achievement you do not have shows its name and a hint. Secret ones show nothing until done. The LunaLib setting "Show how to get achievements" shows the exact condition instead, secret ones included.[/li]
+[li]An achievement you do not have shows its name and a hint. Secret ones show nothing until done. The Show exact conditions button, at the bottom of the list, shows the exact condition instead, secret ones included.[/li]
 [li]Under each achievement: what it unlocks or pays in other mods (Rule Book rules, New Game Plus career points).[/li]
 [li]Counted achievements show your progress in the current save, for example "3 / 10".[/li]
 [li]Chains come in steps. A later step shows up when the one before it is done.[/li]
@@ -89,6 +89,8 @@ This mod is under the CC0 1.0 (Creative Commons Zero) License, allowing you to d
 [/spoiler]
 
 [spoiler=Version log]
+[b]1.3.0[/b]
+[list][li]The Show exact conditions button at the bottom of the list, next to Reset achievements, switches every achievement between its hint and its exact condition. Press it again (Show hints) to go back. It stays the way you left it, in every save.[/li][li]Removed the LunaLib setting "Show how to get achievements": the button replaces it.[/li][li]17 new achievements for Content Unlocking Missions, one for each mission reward you can get in the campaign: the wrecks of A Fistful of Credits, Coral Nebula and The Wolf Pack, the guarded wrecks of Ambush and Sinking the Bismar, Orcus Rao and his family's officer, the Luddic go-between, paying respects at the Aztlan Memorial, Callisto Ibrahim's refining and salvage pallets, and the first four decryption steps of Nothing Personal.[/li][li]Fixed: Enigma (Nothing Personal) now reads the Abandoned Research Station in Tia. Before, it could read the Abandoned Spacedock in Kumari Kandam, which has the same id, and never count.[/li][/list]
 [b]1.2.0[/b]
 [list][li]New achievements: research 10 technologies with AoTD - Vaults of Knowledge, earn 5 Peerless points (Peerless Skills - Renewed), and win 1,000,000 credits in gambling dens (Gambling Den). Rule Book - Renewed opens golden levels with them.[/li][/list]
 [b]1.0.1[/b]

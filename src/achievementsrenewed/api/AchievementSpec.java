@@ -22,7 +22,7 @@ public final class AchievementSpec {
     public final String name;
     /** Shown before it is done: one short line that points at it without naming it. */
     public final String hint;
-    /** The exact condition. Shown instead of the hint when the player turns that setting on. */
+    /** The exact condition. Shown instead of the hint while the list's "Show exact conditions" button is on. */
     public final String howTo;
     /** Shown under the name once done. May be empty; the list then shows howTo. */
     public final String description;

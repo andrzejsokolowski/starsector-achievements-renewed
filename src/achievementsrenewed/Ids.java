@@ -10,6 +10,8 @@ public final class Ids {
     /** Done achievements, in saves/common. */
     public static final String COMMON_FILE = "achievements_renewed.json";
     public static final String COMMON_BACKUP = "achievements_renewed_unreadable.json";
+    /** The list's hints / exact conditions switch, in saves/common. */
+    public static final String COMMON_VIEW = "achievements_renewed_view.json";
     public static final String ICON = "graphics/achievements_renewed/icon.png";
 
     /** Sector persistent data: counts of achievements driven from code (id to count). */
