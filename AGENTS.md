@@ -3,12 +3,14 @@
 These instructions apply to this repository, including when it is opened without the parent mod workspace.
 The workspace `AGENTS.md` one folder up still governs releases, packaging, Git identity and communication.
 
-## Notion
+## Venolio
 
-Tasks, history and test lists: the **Achievements - Renewed board** in Andrzej's Notion, under **Starsector mods**
-(`collection://9b733001-ffcb-41d5-b67c-0d9e238f72a1`). Ticket ids start with ACR. Read the board with
-`notion-query-data-sources` mode `view` on `view://41420ca7-5d20-81e2-832e-000c3502f48a`. Update the board
-during the work, not only at release time.
+Tasks, history and test lists: the **Achievements - Renewed board** in the author's Venolio app
+(space Local files, page Starsector mods), database `cfd1decd-5fc6-414d-aa4f-49c56f45fe3d`. Ticket
+ids start with ACR. Update the board during the work, not only at release time. Venolio shows no
+ticket numbers yet, so find a ticket by its title. Read the board with `query_database` on the
+database id above, and open a ticket with `fetch` or `get_page`. Notion is no longer used (since
+2026-12-08). The Venolio tools (`mcp__venolio__*`) are deferred: load them with ToolSearch first.
 
 ## What other mods rely on
 
@@ -165,6 +167,9 @@ achievement list (columns, ids, goals, `after`, script classes and built-in scri
   means any). Text whose first word (before the colon) has a dot is a class name, made with
   `getInstanceOfScript`. The other classes in `scripts` are the Java
   scripts of this mod's own achievements.
+- `scripts/Visited` - whether the player's fleet has been in a star system: its last visit time is not 0
+  (1.3.1). Never use `isEnteredByPlayer()` for that: a new game sets it on every system with a market, so
+  Wanderer and the Gate of Babylon achievement completed on day one.
 - `Store` - done achievements with the real-world date, in saves/common (`achievements_renewed.json`). A
   file that cannot be read counts as empty and is kept as `achievements_renewed_unreadable.json`.
 - `SaveData` - per save, in the sector's persistent data, plain maps and lists only: `acr_counts` (counts

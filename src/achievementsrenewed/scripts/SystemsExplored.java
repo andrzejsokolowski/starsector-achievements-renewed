@@ -20,7 +20,7 @@ public final class SystemsExplored implements AchievementScript {
             if (system.hasTag(Tags.THEME_HIDDEN) || system.hasTag(Tags.SYSTEM_ABYSSAL)
                     || system.hasTag(Tags.STAR_HIDDEN_ON_MAP)) continue;
             all++;
-            if (system.isEnteredByPlayer()) entered++;
+            if (Visited.by(system)) entered++;
         }
         return all == 0 ? 0 : (int) Math.floor(entered * 100.0 / all);
     }

@@ -13,7 +13,7 @@ public final class StarSystemsEntered implements AchievementScript {
     public int count(AchievementSpec spec) {
         int found = 0;
         for (StarSystemAPI system : Global.getSector().getStarSystems()) {
-            if (system.isEnteredByPlayer()) found++;
+            if (Visited.by(system)) found++;
         }
         return found;
     }

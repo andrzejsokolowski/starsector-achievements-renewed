@@ -137,7 +137,7 @@ public final class Feats {
 
     private static boolean enteredSystem(String name) {
         StarSystemAPI system = Global.getSector().getStarSystem(name);
-        return system != null && system.isEnteredByPlayer();
+        return Visited.by(system);
     }
 
     private static int sectorSetSize(String key) {

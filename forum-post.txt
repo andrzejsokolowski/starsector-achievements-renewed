@@ -89,6 +89,8 @@ This mod is under the CC0 1.0 (Creative Commons Zero) License, allowing you to d
 [/spoiler]
 
 [spoiler=Version log]
+[b]1.3.1[/b]
+[list][li]Fixed: Wanderer, Pathfinder and Cartographer counted every star system with a colony as entered from the first day of a new game, so Wanderer could complete at once. They now count only the star systems your fleet has been in.[/li][li]Fixed: How Did They Get All This Stuff completed at the start of a new game. It now waits until your fleet is in the Gate of Babylon.[/li][/list]
 [b]1.3.0[/b]
 [list][li]The Show exact conditions button at the bottom of the list, next to Reset achievements, switches every achievement between its hint and its exact condition. Press it again (Show hints) to go back. It stays the way you left it, in every save.[/li][li]Removed the LunaLib setting "Show how to get achievements": the button replaces it.[/li][li]17 new achievements for Content Unlocking Missions, one for each mission reward you can get in the campaign: the wrecks of A Fistful of Credits, Coral Nebula and The Wolf Pack, the guarded wrecks of Ambush and Sinking the Bismar, Orcus Rao and his family's officer, the Luddic go-between, paying respects at the Aztlan Memorial, Callisto Ibrahim's refining and salvage pallets, and the first four decryption steps of Nothing Personal.[/li][li]Fixed: Enigma (Nothing Personal) now reads the Abandoned Research Station in Tia. Before, it could read the Abandoned Spacedock in Kumari Kandam, which has the same id, and never count.[/li][/list]
 [b]1.2.0[/b]
