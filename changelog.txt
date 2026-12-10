@@ -1,3 +1,6 @@
+Version 1.3.2 (2026-12-10)
+- Now lists Starsector 0.98.5a-RC10 as its game version.
+
 Version 1.3.1 (2026-12-08)
 - Fixed: Wanderer, Pathfinder and Cartographer counted every star system with a colony as entered from the first day of a new game, so Wanderer could complete at once. They now count only the star systems your fleet has been in.
 - Fixed: How Did They Get All This Stuff completed at the start of a new game. It now waits until your fleet is in the Gate of Babylon.
